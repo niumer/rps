@@ -9,27 +9,32 @@ function getComputerChoice() {
     } else return "scissors";
 }
 
-function getHumanChoice() {
-    const answer = window.prompt("Enter Your Choice", "rock / paper / scissors");
-    return answer;
-}
+
+// 不再需要 getHumanChoice，直接用按钮事件传递
+
 
 let humanScore = 0;
 let computerScore = 0;
+let gameOver = false;
 
 function playRound(humanChoice, computerChoice) {
     if (!humanChoice) {
         return "Invalid input!";
     }
-    if (computerChoice == humanChoice.toLowerCase().trim()) {
-        return `Draw ${humanChoice} equal to ${computerChoice}`;
-    } else if (computerChoice == "rock" && humanChoice.toLowerCase().trim() == "paper") {
-        return `Win ${humanChoice} beats ${computerChoice}`;
-    } else if (computerChoice == "scissors" && humanChoice.toLowerCase().trim() == "rock") {
-        return `Win ${humanChoice} beats ${computerChoice}`;
-    } else if (computerChoice == "paper" && humanChoice.toLowerCase().trim() == "scissors") {
-        return `Win ${humanChoice} beats ${computerChoice}`;
-    } else return `Lose ${computerChoice} beats ${humanChoice}`;
+    const player = humanChoice.toLowerCase().trim();
+    if (computerChoice === player) {
+        return `Draw! ${player} equals ${computerChoice}`;
+    } else if (
+        (computerChoice === "rock" && player === "paper") ||
+        (computerChoice === "scissors" && player === "rock") ||
+        (computerChoice === "paper" && player === "scissors")
+    ) {
+        humanScore++;
+        return `You win! ${player} beats ${computerChoice}`;
+    } else {
+        computerScore++;
+        return `You lose! ${computerChoice} beats ${player}`;
+    }
 }
 
 
@@ -55,10 +60,39 @@ function playGame() {
         console.log('Congratulations! You win the game!');
     } else if (humanScore < computerScore) {
         console.log('Sorry, you lost the game.');
-    } else {
-        console.log('It\'s a tie!');
-    }
+    } else console.log("It's a tie")
 }
 
-playGame();
+    // UI 相关
+    const resultDiv = document.getElementById('result');
+    const scoreDiv = document.getElementById('score');
+    const buttons = document.querySelectorAll('#buttons button');
+
+    function updateScore() {
+        scoreDiv.textContent = `Score: You ${humanScore} : Computer ${computerScore}`;
+    }
+
+    function checkWinner() {
+        if (humanScore >= 5) {
+            resultDiv.textContent = 'Congratulations! You win the game!';
+            gameOver = true;
+        } else if (computerScore >= 5) {
+            resultDiv.textContent = 'Sorry, you lost the game.';
+            gameOver = true;
+        }
+    }
+
+    buttons.forEach(btn => {
+        btn.addEventListener('click', function() {
+            if (gameOver) return;
+            const playerSelection = btn.id;
+            const computerSelection = getComputerChoice();
+            const roundResult = playRound(playerSelection, computerSelection);
+            resultDiv.textContent = `You chose: ${playerSelection}, Computer chose: ${computerSelection}. ${roundResult}`;
+            updateScore();
+            checkWinner();
+        });
+    });
+
+    updateScore();
 
